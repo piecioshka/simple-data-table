@@ -468,19 +468,36 @@ test('click on headers will sort the table', (assert) => {
     $firstHeaderCell.dispatchEvent(new window.Event('click'));
 
     assert.deepEqual(t.data, [
-        { id: 'c', val: 3 },
-        { id: 'b', val: 1 },
         { id: 'a', val: 2 },
+        { id: 'b', val: 1 },
+        { id: 'c', val: 3 },
     ]);
 
     const $secondHeaderCell = $header.querySelector('th:nth-child(2)');
     $secondHeaderCell.dispatchEvent(new window.Event('click'));
 
     assert.deepEqual(t.data, [
-        { id: 'c', val: 3 },
-        { id: 'a', val: 2 },
         { id: 'b', val: 1 },
+        { id: 'a', val: 2 },
+        { id: 'c', val: 3 },
     ]);
+});
+
+test('clicking the same header again reverses the order and the arrow', (assert) => {
+    const t = new SimpleDataTable($target);
+    t.setHeaders(['Value']);
+    t.load([{ val: 10 }, { val: 2 }, { val: 1 }]);
+    t.render();
+
+    const getHeaderCell = () => t.$el.querySelector('thead th:nth-child(1)');
+
+    getHeaderCell().dispatchEvent(new window.Event('click'));
+    assert.deepEqual(t.data, [{ val: 1 }, { val: 2 }, { val: 10 }]);
+    assert.is(getHeaderCell().textContent, 'Value \u2191');
+
+    getHeaderCell().dispatchEvent(new window.Event('click'));
+    assert.deepEqual(t.data, [{ val: 10 }, { val: 2 }, { val: 1 }]);
+    assert.is(getHeaderCell().textContent, 'Value \u2193');
 });
 
 test('sorting compares numbers numerically, not lexicographically', (assert) => {
@@ -490,13 +507,12 @@ test('sorting compares numbers numerically, not lexicographically', (assert) => 
 
     t.sortByColumn(0);
 
-    assert.deepEqual(t.data, [{ val: 10 }, { val: 2 }, { val: 1 }]);
+    assert.deepEqual(t.data, [{ val: 1 }, { val: 2 }, { val: 10 }]);
 
-    t.setSortComparingFn(SimpleDataTable.compareValues);
     t._sorted.descending = true;
     t.sortByColumn(0);
 
-    assert.deepEqual(t.data, [{ val: 1 }, { val: 2 }, { val: 10 }]);
+    assert.deepEqual(t.data, [{ val: 10 }, { val: 2 }, { val: 1 }]);
 });
 
 test('sorting compares numeric strings numerically', (assert) => {
@@ -504,7 +520,6 @@ test('sorting compares numeric strings numerically', (assert) => {
     t.load([{ val: '10' }, { val: '2' }, { val: '1' }]);
     t.render();
 
-    t._sorted.descending = true;
     t.sortByColumn(0);
 
     assert.deepEqual(t.data, [{ val: '1' }, { val: '2' }, { val: '10' }]);
@@ -519,7 +534,6 @@ test('sorting compares ISO dates chronologically', (assert) => {
     ]);
     t.render();
 
-    t._sorted.descending = true;
     t.sortByColumn(0);
 
     assert.deepEqual(t.data, [
@@ -534,7 +548,6 @@ test('sorting uses natural order for mixed text', (assert) => {
     t.load([{ id: 'item10' }, { id: 'item2' }, { id: 'item1' }]);
     t.render();
 
-    t._sorted.descending = true;
     t.sortByColumn(0);
 
     assert.deepEqual(t.data, [
@@ -550,7 +563,6 @@ test('sorting does not throw on empty values and sinks them to the bottom', (ass
     t.render();
 
     assert.notThrows(() => {
-        t._sorted.descending = true;
         t.sortByColumn(0);
     });
 
@@ -563,11 +575,11 @@ test('empty values stay at the bottom in both sort directions', (assert) => {
     t.load([{ val: 'b' }, { val: '' }, { val: 'a' }]);
     t.render();
 
-    t._sorted.descending = true;
+    t._sorted.descending = false;
     t.sortByColumn(0);
     assert.deepEqual(t.data, [{ val: 'a' }, { val: 'b' }, { val: '' }]);
 
-    t._sorted.descending = false;
+    t._sorted.descending = true;
     t.sortByColumn(0);
     assert.deepEqual(t.data, [{ val: 'b' }, { val: 'a' }, { val: '' }]);
 });

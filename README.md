@@ -245,7 +245,7 @@ Listen on events.
 
 #### `sortByColumn( columnIndex: number )`
 
-Sorts data and triggers `DATA_SORTED` event.
+Sorts data in ascending order and triggers `DATA_SORTED` event. Clicking a header sorts in ascending order too, and clicking the same header again reverses it.
 
 **WARNING**: Function `sortByColumn()` runs `render()` under the hood.
 

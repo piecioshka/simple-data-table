@@ -25,7 +25,7 @@ class SimpleDataTable {
             const $cell = this._createEmptyHeaderCell();
             let label = name;
             if (this._sorted.columnIndex === index) {
-                label += ` ${this._sorted.descending ? '\u2191' : '\u2193'}`;
+                label += ` ${this._sorted.descending ? '\u2193' : '\u2191'}`;
             }
             $cell.textContent = label;
             $cell.addEventListener('click', () => {
@@ -313,7 +313,7 @@ class SimpleDataTable {
 
     sortByColumn(index) {
         this._sorted.columnIndex = index;
-        const order = this._sorted.descending ? 1 : -1;
+        const order = this._sorted.descending ? -1 : 1;
         this.data.sort((firstRow, secondRow) => {
             const value1 = Object.values(firstRow)[index];
             const value2 = Object.values(secondRow)[index];
